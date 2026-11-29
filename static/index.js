@@ -1,11 +1,12 @@
 const cardHolder = document.querySelector("#card-holder")
 const form = document.querySelector("#addVideoForm")
-const formError = document.querySelector("#formError")
+const formInfo = document.querySelector("#formInfo")
 const formButton = document.querySelector("#formButton")
 const urlInput = document.querySelector("#url")
 
 form.addEventListener("submit", event => {
     formButton.disabled = true;
+    formInfo.innerHTML = ""
     event.preventDefault();
     const formData = new FormData(form);
     
@@ -21,16 +22,23 @@ form.addEventListener("submit", event => {
                 throw new Error(data.error.message);
             }
             else {
-                formError.innerHTML = ""
+                formInfo.innerHTML = `${Array.isArray(data)? data.length : "1"} video(s) added`
+                formInfo.style.color = "whitesmoke"
                 list();
             }
         })
-        .catch(error => formError.innerHTML = error);
+        .catch(error => {
+            formInfo.innerHTML = error
+            formInfo.style.color  = "red"
+        });
 })
 
 function removeVideo(id) {
     fetch(`/api/videos/${id}`, {method: "DELETE"})
-        .then(() => list());
+        .then(() => {
+            list()
+            formInfo.innerHTML = ""
+        });
 }
 
 function formatTime(time) {
